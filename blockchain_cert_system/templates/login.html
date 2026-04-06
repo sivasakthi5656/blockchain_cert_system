@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Login - BlockCert{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5 text-center">
+                    <i class="bi bi-shield-lock-fill text-primary display-4 mb-3"></i>
+                    <h3 class="fw-bold mb-4">Login to BlockCert</h3>
+                    <div class="d-grid gap-3">
+                        <a href="/institution/login" class="btn btn-primary btn-lg">
+                            <i class="bi bi-building me-2"></i>Institution Login
+                        </a>
+                        <a href="/student/login" class="btn btn-outline-success btn-lg">
+                            <i class="bi bi-person me-2"></i>Student Login
+                        </a>
+                        <a href="/admin/login" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-shield me-2"></i>Admin Login
+                        </a>
+                    </div>
+                    <hr>
+                    <p class="text-muted">Don't have an account?
+                        <a href="/institution/register">Register Institution</a> |
+                        <a href="/student/register">Register Student</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

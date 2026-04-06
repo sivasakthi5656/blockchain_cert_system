@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate - BlockCert{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <i class="bi bi-patch-check-fill text-success display-3"></i>
+                <h2 class="fw-bold mt-3">Certificate Verification</h2>
+                <p class="text-muted">Enter the Certificate ID to instantly verify its authenticity on the blockchain</p>
+            </div>
+
+            <!-- Search Form -->
+            <div class="card shadow border-0 mb-4">
+                <div class="card-body p-4">
+                    <form method="POST" action="/verify">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Certificate ID <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-primary text-white">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </span>
+                                    <input type="text" name="certificate_id" class="form-control"
+                                           placeholder="e.g. CERT-A1B2C3D4E5F6" required
+                                           value="{{ request.form.get('certificate_id', '') }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Your Name (Optional)</label>
+                                <input type="text" name="verifier_name" class="form-control"
+                                       placeholder="Employer/Verifier Name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Your Email (Optional)</label>
+                                <input type="email" name="verifier_email" class="form-control"
+                                       placeholder="your@email.com">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                                    <i class="bi bi-search me-2"></i>Verify Certificate
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RESULT -->
+            {% if result %}
+            <div class="verification-result">
+                {% if result.found and result.valid %}
+                <!-- VALID CERTIFICATE -->
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-success text-white py-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-patch-check-fill fs-3 me-3"></i>
+                            <div>
+                                <h4 class="mb-0 fw-bold">✅ Certificate VERIFIED & AUTHENTIC</h4>
+                                <small>This certificate is valid and recorded on the blockchain</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-8">
+                                <h5 class="fw-bold border-bottom pb-2 mb-3">
+                                    <i class="bi bi-person-badge me-2 text-primary"></i>Certificate Details
+                                </h5>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th width="40%" class="text-muted">Student Name</th>
+                                        <td class="fw-bold">{{ result.cert.student_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Student ID</th>
+                                        <td>{{ result.cert.student_id }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Degree</th>
+                                        <td class="fw-bold text-primary">{{ result.cert.degree }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Major / Field</th>
+                                        <td>{{ result.cert.major }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Institution</th>
+                                        <td class="fw-bold">{{ result.cert.institution_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Graduation Date</th>
+                                        <td>{{ result.cert.graduation_date }}</td>
+                                    </tr>
+                                    {% if result.cert.gpa %}
+                                    <tr>
+                                        <th class="text-muted">GPA</th>
+                                        <td>{{ result.cert.gpa }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if result.cert.honors %}
+                                    <tr>
+                                        <th class="text-muted">Honors</th>
+                                        <td><span class="badge bg-warning text-dark">{{ result.cert.honors }}</span></td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <th class="text-muted">Certificate ID</th>
+                                        <td><code class="small">{{ result.cert.certificate_id }}</code></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h6 class="fw-bold text-muted mb-3">Scan to Verify</h6>
+                                {% if qr_available %}
+                                <img src="{{ url_for('static', filename='qrcodes/' + result.cert.certificate_id + '.png') }}"
+                                     class="img-fluid rounded shadow" style="max-width:180px" alt="QR Code">
+                                {% else %}
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ request.url_root }}verify/{{ result.cert.certificate_id }}"
+                                     class="img-fluid rounded shadow" style="max-width:180px" alt="QR Code">
+                                {% endif %}
+                                <div class="mt-3">
+                                    <span class="badge bg-success px-3 py-2">
+                                        <i class="bi bi-link-45deg me-1"></i>On Blockchain
+                                    </span>
+                                </div>
+                                <a href="/certificate/{{ result.cert.certificate_id }}"
+                                   class="btn btn-outline-primary btn-sm mt-2 w-100">
+                                    <i class="bi bi-eye me-1"></i>View Full Certificate
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Blockchain Info -->
+                        {% if result.block_data %}
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h6 class="fw-bold mb-3"><i class="bi bi-link-45deg text-warning me-2"></i>Blockchain Record</h6>
+                            <div class="row g-2 small">
+                                <div class="col-md-4">
+                                    <span class="text-muted">Block Index:</span>
+                                    <span class="fw-bold ms-1">#{{ result.block_data.index }}</span>
+                                </div>
+                                <div class="col-md-8">
+                                    <span class="text-muted">Block Hash:</span>
+                                    <code class="ms-1 text-success" style="font-size:0.75rem">{{ result.block_data.hash[:40] }}...</code>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="text-muted">Chain Status:</span>
+                                    {% if result.chain_valid %}
+                                    <span class="badge bg-success ms-1">Valid</span>
+                                    {% else %}
+                                    <span class="badge bg-danger ms-1">Compromised</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-8">
+                                    <span class="text-muted">Timestamp:</span>
+                                    <span class="ms-1">{{ result.block_data.timestamp[:19] }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% elif result.found and result.status == 'revoked' %}
+                <!-- REVOKED -->
+                <div class="card border-danger shadow">
+                    <div class="card-header bg-danger text-white py-3">
+                        <h4 class="mb-0"><i class="bi bi-x-circle-fill me-2"></i>Certificate REVOKED</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-danger">
+                            <strong>Warning!</strong> This certificate has been revoked by the issuing institution.
+                            It is no longer valid for any purpose.
+                        </div>
+                        <table class="table table-borderless">
+                            <tr><th class="text-muted">Student Name</th><td>{{ result.cert.student_name }}</td></tr>
+                            <tr><th class="text-muted">Institution</th><td>{{ result.cert.institution_name }}</td></tr>
+                            <tr><th class="text-muted">Revoked On</th><td class="text-danger">{{ result.cert.revoked_at }}</td></tr>
+                            <tr><th class="text-muted">Reason</th><td>{{ result.cert.revocation_reason }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                {% else %}
+                <!-- NOT FOUND -->
+                <div class="card border-warning shadow">
+                    <div class="card-header bg-warning text-dark py-3">
+                        <h4 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Certificate NOT FOUND</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-warning">
+                            No certificate found with that ID. This could mean:
+                            <ul class="mb-0 mt-2">
+                                <li>The certificate ID is incorrect</li>
+                                <li>The certificate was never issued through this system</li>
+                                <li>The certificate may be fraudulent</li>
+                            </ul>
+                        </div>
+                        <p class="text-muted">Please double-check the certificate ID and try again, or contact the institution directly.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

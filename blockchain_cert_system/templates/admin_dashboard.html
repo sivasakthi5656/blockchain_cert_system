@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - BlockCert{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-shield-fill-check text-primary me-2"></i>Admin Dashboard</h2>
+        <span class="badge bg-primary px-3 py-2 fs-6">
+            <i class="bi bi-person-circle me-1"></i>{{ session.admin_name }}
+        </span>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        {% set stat_list = [
+            ('building', 'primary', stats.institutions, 'Institutions'),
+            ('file-earmark-check', 'success', stats.active_certs, 'Active Certs'),
+            ('x-circle', 'danger', stats.revoked_certs, 'Revoked Certs'),
+            ('people', 'warning', stats.students, 'Students'),
+            ('patch-check', 'info', stats.verifications, 'Verifications'),
+            ('link-45deg', 'dark', stats.blockchain_blocks, 'Chain Blocks'),
+        ] %}
+        {% for icon, color, val, label in stat_list %}
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <i class="bi bi-{{ icon }} text-{{ color }} fs-3 mb-1 d-block"></i>
+                    <h3 class="fw-bold text-{{ color }} mb-0">{{ val }}</h3>
+                    <small class="text-muted">{{ label }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Blockchain Status -->
+    <div class="card border-0 shadow mb-4 bg-dark text-white">
+        <div class="card-body py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-1"><i class="bi bi-link-45deg text-warning me-2"></i>Blockchain Status</h5>
+                    <p class="mb-0 text-muted small">Proof of Work | Difficulty: 2 | SHA-256</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="badge bg-{{ 'success' if stats.chain_valid else 'danger' }} px-3 py-2 fs-6">
+                        {% if stats.chain_valid %}
+                        <i class="bi bi-check-circle me-2"></i>Chain VALID & SECURE
+                        {% else %}
+                        <i class="bi bi-exclamation-triangle me-2"></i>Chain COMPROMISED!
+                        {% endif %}
+                    </span>
+                    <a href="/api/blockchain" target="_blank" class="btn btn-outline-light btn-sm ms-2">
+                        <i class="bi bi-code-slash me-1"></i>View JSON API
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Institutions -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-building text-primary me-2"></i>Registered Institutions</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:300px;overflow-y:auto">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for inst in institutions %}
+                                <tr>
+                                    <td class="fw-bold">{{ inst.name }}</td>
+                                    <td class="small">{{ inst.email }}</td>
+                                    <td class="small">{{ inst.created_at[:10] }}</td>
+                                    <td><span class="badge bg-success">Verified</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Verifications -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-patch-check text-success me-2"></i>Recent Verifications</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:300px;overflow-y:auto">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr><th>Cert ID</th><th>Verifier</th><th>Result</th><th>Time</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for v in verifications %}
+                                <tr>
+                                    <td><code class="small">{{ v.certificate_id[:15] }}...</code></td>
+                                    <td class="small">{{ v.verifier_name or 'Anonymous' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if v.verification_result == 'VALID' else 'danger' }}">
+                                            {{ v.verification_result }}
+                                        </span>
+                                    </td>
+                                    <td class="small">{{ v.verified_at[:16] }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% if not verifications %}
+                                <tr><td colspan="4" class="text-center text-muted py-4">No verifications yet</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Certificates -->
+        <div class="col-12">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-check text-success me-2"></i>All Certificates</h5>
+                    <span class="badge bg-secondary">{{ certificates|length }} total</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:400px;overflow-y:auto">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Cert ID</th><th>Student</th><th>Institution</th>
+                                    <th>Degree</th><th>Date</th><th>Status</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cert in certificates %}
+                                <tr>
+                                    <td><code class="small text-primary">{{ cert.certificate_id }}</code></td>
+                                    <td class="fw-bold">{{ cert.student_name }}</td>
+                                    <td class="small">{{ cert.institution_name }}</td>
+                                    <td class="small">{{ cert.degree }}</td>
+                                    <td class="small">{{ cert.graduation_date }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if cert.status == 'active' else 'danger' }}">
+                                            {{ cert.status.capitalize() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/certificate/{{ cert.certificate_id }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

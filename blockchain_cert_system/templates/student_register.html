@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Student Registration - BlockCert{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <i class="bi bi-person-plus display-5 mb-2 d-block"></i>
+                    <h4 class="fw-bold mb-0">Student Registration</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control" required placeholder="John Doe">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Student ID <span class="text-danger">*</span></label>
+                                <input type="text" name="student_id" class="form-control" required placeholder="STU-2024-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Date of Birth</label>
+                                <input type="date" name="dob" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control" required placeholder="student@email.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control" required placeholder="••••••••" minlength="6">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100 btn-lg fw-bold">
+                                    <i class="bi bi-person-plus me-2"></i>Register
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center py-3">
+                    Already registered? <a href="/student/login" class="fw-bold">Login here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

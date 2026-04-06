@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Certificate - {{ cert.student_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Print Button -->
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+                <div class="d-flex gap-2">
+                    <a href="/verify/{{ cert.certificate_id }}" class="btn btn-success">
+                        <i class="bi bi-patch-check me-2"></i>Verify
+                    </a>
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="bi bi-printer me-2"></i>Print / Save PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Certificate Document -->
+            <div class="certificate-doc" id="certificatePrint">
+                <!-- Header -->
+                <div class="cert-header text-center">
+                    <div class="cert-logo">
+                        <i class="bi bi-shield-lock-fill text-warning" style="font-size:4rem"></i>
+                    </div>
+                    <h1 class="cert-inst-name">{{ cert.institution_name }}</h1>
+                    <p class="cert-subtitle">Academic Affairs Office</p>
+                    <div class="cert-title-bar">
+                        <h2>Certificate of Achievement</h2>
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="cert-body text-center py-4">
+                    <p class="cert-intro">This is to certify that</p>
+                    <h2 class="cert-student-name">{{ cert.student_name }}</h2>
+                    <p class="cert-intro">having successfully completed all requirements for the degree of</p>
+                    <h3 class="cert-degree">{{ cert.degree }}</h3>
+                    <p class="cert-major">Major: <strong>{{ cert.major }}</strong></p>
+                    {% if cert.honors %}
+                    <div class="cert-honors">
+                        <span><i class="bi bi-award-fill me-2"></i>{{ cert.honors }}</span>
+                    </div>
+                    {% endif %}
+                    {% if cert.gpa %}
+                    <p class="cert-gpa">GPA: {{ cert.gpa }}</p>
+                    {% endif %}
+                    <p class="cert-intro mt-3">on this day of</p>
+                    <p class="cert-date fw-bold">{{ cert.graduation_date }}</p>
+                </div>
+
+                <!-- Footer / Blockchain Info -->
+                <div class="cert-footer">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            <div class="cert-sign-line"></div>
+                            <p class="cert-sign-label">Registrar</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <img src="{% if qr_available %}{{ url_for('static', filename=qr_file) }}{% else %}https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=http://localhost:5000/verify/{{ cert.certificate_id }}{% endif %}"
+                                 style="width:100px;height:100px" alt="QR Code">
+                            <p class="small text-muted mt-1">Scan to Verify</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="cert-sign-line"></div>
+                            <p class="cert-sign-label">Vice Chancellor</p>
+                        </div>
+                    </div>
+                    <div class="cert-blockchain-info mt-3 text-center">
+                        <small>
+                            <i class="bi bi-shield-lock me-1"></i>
+                            Cert ID: <strong>{{ cert.certificate_id }}</strong> |
+                            Blockchain Hash: <code>{{ cert.blockchain_hash[:32] }}...</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blockchain Verification Panel -->
+            <div class="card border-0 shadow mt-4 no-print">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-link-45deg text-warning me-2"></i>Blockchain Verification Data</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Certificate ID</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control font-monospace"
+                                       value="{{ cert.certificate_id }}" readonly id="certIdField">
+                                <button class="btn btn-outline-secondary" onclick="copyText('certIdField')">
+                                    <i class="bi bi-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Block Index</label>
+                            <input type="text" class="form-control font-monospace"
+                                   value="#{{ cert.block_index }}" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small">Blockchain Hash (SHA-256)</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control font-monospace small"
+                                       value="{{ cert.blockchain_hash }}" readonly id="hashField">
+                                <button class="btn btn-outline-secondary" onclick="copyText('hashField')">
+                                    <i class="bi bi-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Status</label>
+                            <div>
+                                {% if cert.status == 'active' %}
+                                <span class="badge bg-success fs-6 px-3">✅ Active & Valid</span>
+                                {% else %}
+                                <span class="badge bg-danger fs-6 px-3">❌ Revoked</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Issue Date</label>
+                            <p class="fw-bold">{{ cert.issued_at[:10] }}</p>
+                        </div>
+                        {% if block_data %}
+                        <div class="col-md-4">
+                            <label class="text-muted small">Prev. Block Hash</label>
+                            <p class="font-monospace small text-truncate">{{ block_data.previous_hash[:20] }}...</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Certificate Styles */
+.certificate-doc {
+    background: white;
+    border: 3px solid #1a237e;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    position: relative;
+}
+.certificate-doc::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 2px solid #ffd700;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 1;
+}
+.cert-header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    color: white;
+    padding: 2rem;
+}
+.cert-inst-name {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0.5rem 0;
+}
+.cert-subtitle { color: #c5cae9; font-style: italic; }
+.cert-title-bar {
+    background: rgba(255,215,0,0.2);
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    padding: 0.5rem 2rem;
+    display: inline-block;
+    margin-top: 1rem;
+}
+.cert-title-bar h2 { font-size: 1.2rem; letter-spacing: 3px; color: #ffd700; margin: 0; text-transform: uppercase; }
+.cert-body { padding: 2rem 3rem; }
+.cert-intro { color: #555; font-style: italic; font-size: 1rem; }
+.cert-student-name { font-size: 2.5rem; font-weight: 800; color: #1a237e; font-family: Georgia, serif; border-bottom: 2px solid #ffd700; display: inline-block; padding-bottom: 0.2rem; }
+.cert-degree { font-size: 1.4rem; color: #283593; font-weight: 700; }
+.cert-major { font-size: 1.1rem; color: #555; }
+.cert-honors { background: #fff8e1; border: 1px solid #ffd700; border-radius: 20px; display: inline-block; padding: 0.3rem 1.5rem; color: #f57f17; font-weight: 600; }
+.cert-gpa { color: #388e3c; font-weight: 600; }
+.cert-date { font-size: 1.3rem; color: #1a237e; }
+.cert-footer { background: #f5f5f5; padding: 1.5rem 2rem; border-top: 2px solid #1a237e; }
+.cert-sign-line { border-top: 2px solid #333; width: 70%; margin: 0 auto 0.3rem; }
+.cert-sign-label { font-size: 0.85rem; color: #555; }
+.cert-blockchain-info { color: #666; font-size: 0.8rem; }
+@media print {
+    .no-print { display: none !important; }
+    .certificate-doc { box-shadow: none; }
+    nav, footer { display: none !important; }
+    main { padding: 0 !important; }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyText(fieldId) {
+    const field = document.getElementById(fieldId);
+    navigator.clipboard.writeText(field.value).then(() => {
+        const btn = field.nextElementSibling;
+        btn.innerHTML = '<i class="bi bi-check2"></i>';
+        setTimeout(() => btn.innerHTML = '<i class="bi bi-copy"></i>', 1500);
+    });
+}
+</script>
+{% endblock %}

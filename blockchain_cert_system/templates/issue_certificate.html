@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Issue Certificate - BlockCert{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="bi bi-file-earmark-plus me-2"></i>Issue New Certificate
+                    </h4>
+                    <small class="opacity-75">Certificate will be permanently stored on the blockchain</small>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="/institution/issue" id="issueForm">
+                        <!-- Student Information -->
+                        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">
+                            <i class="bi bi-person me-2"></i>Student Information
+                        </h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" name="student_name" class="form-control" required
+                                       placeholder="John Doe">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Student ID <span class="text-danger">*</span></label>
+                                <input type="text" name="student_id" class="form-control" required
+                                       placeholder="STU-2024-001">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" name="student_email" class="form-control" required
+                                       placeholder="student@email.com">
+                            </div>
+                        </div>
+
+                        <!-- Academic Information -->
+                        <h5 class="fw-bold mb-3 text-success border-bottom pb-2">
+                            <i class="bi bi-mortarboard me-2"></i>Academic Information
+                        </h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Degree <span class="text-danger">*</span></label>
+                                <select name="degree" class="form-select" required>
+                                    <option value="">-- Select Degree --</option>
+                                    <option>Bachelor of Science (B.Sc.)</option>
+                                    <option>Bachelor of Arts (B.A.)</option>
+                                    <option>Bachelor of Technology (B.Tech)</option>
+                                    <option>Bachelor of Engineering (B.E.)</option>
+                                    <option>Bachelor of Commerce (B.Com)</option>
+                                    <option>Master of Science (M.Sc.)</option>
+                                    <option>Master of Technology (M.Tech)</option>
+                                    <option>Master of Business Administration (MBA)</option>
+                                    <option>Master of Arts (M.A.)</option>
+                                    <option>Doctor of Philosophy (Ph.D.)</option>
+                                    <option>Associate Degree</option>
+                                    <option>Diploma</option>
+                                    <option>Certificate Program</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Major / Field of Study <span class="text-danger">*</span></label>
+                                <input type="text" name="major" class="form-control" required
+                                       placeholder="Computer Science">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Graduation Date <span class="text-danger">*</span></label>
+                                <input type="date" name="graduation_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">GPA (Optional)</label>
+                                <input type="text" name="gpa" class="form-control"
+                                       placeholder="3.85 / 4.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Honors (Optional)</label>
+                                <select name="honors" class="form-select">
+                                    <option value="">None</option>
+                                    <option>Summa Cum Laude</option>
+                                    <option>Magna Cum Laude</option>
+                                    <option>Cum Laude</option>
+                                    <option>With Distinction</option>
+                                    <option>With High Distinction</option>
+                                    <option>First Class Honours</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Blockchain Notice -->
+                        <div class="alert alert-info d-flex align-items-start gap-3">
+                            <i class="bi bi-info-circle-fill fs-4 flex-shrink-0 mt-1"></i>
+                            <div>
+                                <strong>Blockchain Storage Notice</strong><br>
+                                <small>This certificate will be permanently stored on the blockchain with SHA-256 cryptographic hashing.
+                                A unique QR code will be generated for instant verification. Once issued, certificate data cannot be altered.</small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold" id="submitBtn">
+                                <i class="bi bi-shield-lock me-2"></i>Issue & Store on Blockchain
+                            </button>
+                            <a href="/institution/dashboard" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('issueForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing on Blockchain...';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}

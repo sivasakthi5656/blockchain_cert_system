@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BlockCert - Blockchain Certificate Verification{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="bi bi-shield-lock-fill text-warning me-2"></i>
+            <span class="text-warning">Block</span><span class="text-white">Cert</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/verify"><i class="bi bi-patch-check me-1"></i>Verify</a></li>
+                {% if session.get('institution_id') %}
+                <li class="nav-item"><a class="nav-link" href="/institution/dashboard"><i class="bi bi-building me-1"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/institution/issue"><i class="bi bi-file-earmark-plus me-1"></i>Issue Certificate</a></li>
+                {% endif %}
+                {% if session.get('user_id') %}
+                <li class="nav-item"><a class="nav-link" href="/student/dashboard"><i class="bi bi-person me-1"></i>My Certificates</a></li>
+                {% endif %}
+                {% if session.get('is_admin') %}
+                <li class="nav-item"><a class="nav-link" href="/admin/dashboard"><i class="bi bi-gear me-1"></i>Admin</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if session.get('institution_id') or session.get('user_id') or session.get('is_admin') %}
+                <li class="nav-item">
+                    <span class="nav-link text-warning">
+                        <i class="bi bi-person-circle me-1"></i>
+                        {{ session.get('institution_name') or session.get('user_name') or session.get('admin_name') }}
+                    </span>
+                </li>
+                <li class="nav-item"><a class="nav-link text-danger" href="/logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a></li>
+                {% else %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-door-open me-1"></i>Login
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/institution/login"><i class="bi bi-building me-2"></i>Institution</a></li>
+                        <li><a class="dropdown-item" href="/student/login"><i class="bi bi-person me-2"></i>Student</a></li>
+                        <li><a class="dropdown-item" href="/admin/login"><i class="bi bi-shield me-2"></i>Admin</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-plus me-1"></i>Register
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/institution/register"><i class="bi bi-building me-2"></i>Institution</a></li>
+                        <li><a class="dropdown-item" href="/student/register"><i class="bi bi-person me-2"></i>Student</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="py-4">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5 class="text-warning"><i class="bi bi-shield-lock-fill me-2"></i>BlockCert</h5>
+                <p class="small text-muted">Decentralized Academic Certificate Verification System using Blockchain Technology.</p>
+            </div>
+            <div class="col-md-4">
+                <h6>Quick Links</h6>
+                <ul class="list-unstyled small">
+                    <li><a href="/verify" class="text-muted text-decoration-none"><i class="bi bi-patch-check me-1"></i>Verify Certificate</a></li>
+                    <li><a href="/institution/register" class="text-muted text-decoration-none"><i class="bi bi-building me-1"></i>Register Institution</a></li>
+                    <li><a href="/api/blockchain" class="text-muted text-decoration-none"><i class="bi bi-link-45deg me-1"></i>Blockchain API</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6>Tech Stack</h6>
+                <div class="d-flex flex-wrap gap-1">
+                    <span class="badge bg-success">Python</span>
+                    <span class="badge bg-warning text-dark">Blockchain</span>
+                    <span class="badge bg-primary">Flask</span>
+                    <span class="badge bg-info text-dark">SQLite</span>
+                    <span class="badge bg-secondary">HTML/CSS/JS</span>
+                </div>
+            </div>
+        </div>
+        <hr class="border-secondary">
+        <p class="text-center text-muted small mb-0">© 2024 BlockCert - Secure Academic Certificate Verification System</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
